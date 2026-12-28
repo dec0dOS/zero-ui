@@ -43,7 +43,7 @@ router.post("/", auth.isAuthorized, async function (req, res) {
     reqData = config;
     reqData.rules = JSON.parse(defaultRules);
   } else {
-    res.status(400).send({ error: "Bad request" });
+    return res.status(400).send({ error: "Bad request" });
   }
   const controllerRes = await api.post(
     "controller/network/" + ZT_ADDRESS + "______",
