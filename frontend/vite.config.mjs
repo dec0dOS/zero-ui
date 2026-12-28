@@ -1,7 +1,6 @@
 import process from "node:process";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
-import { viteStaticCopy } from "vite-plugin-static-copy";
 import generateLocalesPlugin from "./vite-plugin-generate-locales.js";
 
 export default defineConfig({
@@ -30,16 +29,5 @@ export default defineConfig({
     outDir: "build",
     chunkSizeWarningLimit: 1000,
   },
-  plugins: [
-    react(),
-    generateLocalesPlugin(),
-    viteStaticCopy({
-      targets: [
-        {
-          src: "public/locales",
-          dest: "",
-        },
-      ],
-    }),
-  ],
+  plugins: [react(), generateLocalesPlugin()],
 });
