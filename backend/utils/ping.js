@@ -5,7 +5,7 @@ import { db } from "./db.js";
 
 export async function pingAll(network) {
   await Promise.all(
-    network.members.map(async (member) => {
+    (network.members ?? []).map(async (member) => {
       console.debug("Processing member " + member.id);
       api
         .get("peer/" + member.id)
