@@ -28,6 +28,8 @@ export default defineConfig({
   build: {
     outDir: "build",
     chunkSizeWarningLimit: 1000,
+    // keep older phones and tablets working
+    target: ["chrome87", "edge88", "firefox78", "safari14"],
   },
   plugins: [react(), generateLocalesPlugin()],
 });
