@@ -132,10 +132,10 @@ export async function updateMemberAdditionalData(nwid, mid, data) {
 
   let additionalData = {};
 
-  if (data.hasOwnProperty("name")) {
+  if (data.name !== undefined) {
     additionalData.name = data.name;
   }
-  if (data.hasOwnProperty("description")) {
+  if (data.description !== undefined) {
     additionalData.description = data.description;
   }
 
@@ -154,10 +154,10 @@ export async function updateMemberAdditionalData(nwid, mid, data) {
     } else {
       additionalData = { name: "", description: "" };
 
-      if (data.hasOwnProperty("name")) {
+      if (data.name !== undefined) {
         additionalData.name = data.name;
       }
-      if (data.hasOwnProperty("description")) {
+      if (data.description !== undefined) {
         additionalData.description = data.description;
       }
       db.get("networks")

@@ -71,16 +71,16 @@ export async function createNetworkAdditionalData(nwid) {
 export async function updateNetworkAdditionalData(nwid, data) {
   let additionalData = {};
 
-  if (data.hasOwnProperty("description")) {
+  if (data.description !== undefined) {
     additionalData.description = data.description;
   }
-  if (data.hasOwnProperty("rulesSource")) {
+  if (data.rulesSource !== undefined) {
     additionalData.rulesSource = data.rulesSource;
   }
-  if (data.hasOwnProperty("tagsByName")) {
+  if (data.tagsByName !== undefined) {
     additionalData.tagsByName = data.tagsByName;
   }
-  if (data.hasOwnProperty("capabilitiesByName")) {
+  if (data.capabilitiesByName !== undefined) {
     additionalData.capabilitiesByName = data.capabilitiesByName;
   }
 
