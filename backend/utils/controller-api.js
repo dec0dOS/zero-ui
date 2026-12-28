@@ -1,5 +1,6 @@
 import axios from "axios";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 
 const baseURL = process.env.ZU_CONTROLLER_ENDPOINT || "http://localhost:9993/";
@@ -19,4 +20,7 @@ export const api = axios.create({
   headers: {
     "X-ZT1-Auth": token,
   },
+  // ZeroTier 1.16 stalls on idle connections and drops them when many come at once
+  httpAgent: new http.Agent({ keepAlive: false, maxSockets: 8 }),
+  timeout: 30000,
 });
