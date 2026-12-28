@@ -34,8 +34,14 @@ router.get("/login", async function (req, res) {
 });
 
 router.post("/login", loginLimiterWrapper, async function (req, res) {
-  if (req.body.username && req.body.password) {
-    auth.authorize(req.body.username, req.body.password, function (err, user) {
+  const { username, password } = req.body;
+  if (
+    username &&
+    password &&
+    typeof username === "string" &&
+    typeof password === "string"
+  ) {
+    auth.authorize(username, password, function (err, user) {
       if (user) {
         res.send({ token: user["token"] });
       } else {
