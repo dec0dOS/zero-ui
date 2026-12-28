@@ -1,5 +1,5 @@
 # Stage 1: Build frontend
-FROM --platform=$BUILDPLATFORM node:lts-alpine AS frontend-build
+FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend-build
 
 ENV GENERATE_SOURCEMAP=false
 
@@ -10,7 +10,6 @@ WORKDIR /app
 
 # Copy package-related files and install dependencies
 COPY tsconfig.json package.json yarn.lock* .yarnrc.yml ./
-COPY .yarn/ ./.yarn
 
 # Set working directory to frontend and copy package files
 WORKDIR /app/frontend
@@ -22,7 +21,7 @@ COPY ./frontend /app/frontend/
 RUN yarn build
 
 # Stage 2: Build backend
-FROM node:lts-alpine AS backend-build
+FROM node:24-alpine AS backend-build
 
 # Enable corepack and create necessary directories in one layer
 RUN corepack enable && mkdir -p /app/backend
@@ -31,7 +30,6 @@ WORKDIR /app
 
 # Copy package-related files and install dependencies
 COPY package.json yarn.lock* .yarnrc.yml ./
-COPY .yarn/ ./.yarn
 
 # Set working directory to backend and copy package files
 WORKDIR /app/backend
@@ -44,7 +42,7 @@ RUN yarn workspaces focus --production backend && yarn cache clean
 COPY ./backend /app/backend
 
 # Final Stage: Production
-FROM node:lts-alpine
+FROM node:24-alpine
 
 # Set the working directory to /app/backend
 WORKDIR /app/backend
