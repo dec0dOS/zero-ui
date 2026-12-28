@@ -56,5 +56,5 @@
       "yarn prettier --write"
     ]
   },
-  "packageManager": "yarn@4.3.1"
+  "packageManager": "yarn@4.19.0"
 }
