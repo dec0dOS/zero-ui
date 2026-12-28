@@ -21,6 +21,11 @@ import memberRoutes from "./routes/member.js";
 import controllerRoutes from "./routes/controller.js";
 
 const app = express();
+const trustProxy = process.env.ZU_TRUST_PROXY || "true";
+app.set(
+  "trust proxy",
+  { true: "loopback, uniquelocal", false: false }[trustProxy] ?? trustProxy
+);
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 
 app.use(logger("dev"));

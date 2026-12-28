@@ -171,6 +171,7 @@ Advanced manual setups are also supported. Check the following environment varia
 | ZU_DISABLE_AUTH | `false` | If set to true, automatically log in all users. This is useful if ZeroUI is protected by an authentication proxy. Note that when this value is changed, the localStorage of instances of logged-in panels should be cleared |
 | ZU_LAST_SEEN_FETCH | `true`| Enables [Last Seen feature](https://github.com/dec0dOS/zero-ui/issues/40) |
 | ZU_LAST_SEEN_SCHEDULE | `*/5 * * * *` | Last Seen cron-like schedule |
+| ZU_TRUST_PROXY | `true` | The proxy in front of ZeroUI, so the login limit blocks only the attacker. `true` for Caddy on the same server, `false` for no proxy, or the IP of a proxy on another server, for example `203.0.113.5` |
 | ZU_LOGIN_LIMIT | `false` | Enable rate limiter for /login endpoint |
 | ZU_LOGIN_LIMIT_WINDOW | 30 | The duration of the IP ban in minutes |
 | ZU_LOGIN_LIMIT_ATTEMPTS | 50 | Login attemps before ban |
