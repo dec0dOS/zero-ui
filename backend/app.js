@@ -106,8 +106,9 @@ app.get("/{*path}", async function (req, res) {
   res.status(404).json({ error: "404 Not found" });
 });
 app.use(function (err, req, res, next) {
-  // controller errors carry a status too, but are not the visitor's fault
-  if (err.status < 500 && !err.isAxiosError) {
+  // of the controller's own errors only "not found" concerns the visitor
+  const known = !err.isAxiosError || err.status === 404;
+  if (known && err.status < 500) {
     return res.status(err.status).json({ error: STATUS_CODES[err.status] });
   }
   console.error(err.stack);
