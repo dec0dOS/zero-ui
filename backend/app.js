@@ -59,18 +59,24 @@ if (
   process.env.NODE_ENV === "production" &&
   process.env.ZU_SERVE_FRONTEND !== "false"
 ) {
-  app.use(compression());
-  app.use(
-    "/app",
-    express.static(path.join(__dirname, "..", "frontend", "build"))
+  const frontend = express.static(
+    path.join(__dirname, "..", "frontend", "build")
   );
+  app.use(compression());
+  app.use("/app", frontend);
   app.use(
     "/locales",
     express.static(path.join(__dirname, "..", "frontend", "build", "locales"))
   );
-  app.get("/app/network/*path", function (req, res) {
-    res.sendFile(path.join(__dirname, "..", "frontend", "build", "index.html"));
-  });
+  // these pages exist only in the browser, so send the app itself
+  app.get(
+    ["/app/network/{*path}", "/app/settings", "/app/404"],
+    function (req, res, next) {
+      req.url = "/index.html";
+      next();
+    },
+    frontend
+  );
   app.get("/", function (req, res) {
     res.redirect("/app");
   });
