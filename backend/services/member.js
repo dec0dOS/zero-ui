@@ -3,18 +3,10 @@ import axios from "axios";
 
 import { api } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
+import { getPeers } from "../utils/peers.js";
 import { getZTAddress } from "../utils/zt-address.js";
 
-async function getPeer(mid) {
-  try {
-    const peer = await api.get("peer/" + mid);
-    return peer.data;
-  } catch (err) {
-    return;
-  }
-}
-
-async function getMemberAdditionalData(data) {
+async function getMemberAdditionalData(data, peer) {
   // DB BUG INITIALIZATION MIGRATION
   const network = db.get("networks").find({ id: data.nwid });
   network.defaults({ members: [] }).get("members").write();
@@ -29,9 +21,8 @@ async function getMemberAdditionalData(data) {
   const additionalData = member.get("additionalConfig").value() || {};
   const lastOnline = member.get("lastOnline").value() || 0;
 
-  const peer = await getPeer(data.id);
   let peerData = {};
-  if (peer && !_.isEmpty(peer)) {
+  if (peer) {
     peerData.latency = peer.latency;
     if (peer.latency !== -1) peerData.online = 1;
     if (peer.latency == -1) peerData.online = 2;
@@ -104,9 +95,10 @@ export async function getMembersData(nwid, mids) {
       return [];
     });
 
+  const peers = await getPeers();
   let data = Promise.all(
     multipleRes.map((el) => {
-      return getMemberAdditionalData(el.data);
+      return getMemberAdditionalData(el.data, peers[el.data.id]);
     })
   );
 

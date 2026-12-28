@@ -12,6 +12,7 @@ import { db } from "./utils/db.js";
 import { checkConfig } from "./utils/check-config.js";
 import { checkNetworkId } from "./utils/ids.js";
 import { initAdmin } from "./utils/init-admin.js";
+import { getPeers } from "./utils/peers.js";
 import { pingAll } from "./utils/ping.js";
 import { getZTAddress } from "./utils/zt-address.js";
 
@@ -91,13 +92,13 @@ initAdmin().then(function (admin) {
 
 if (process.env.ZU_LAST_SEEN_FETCH !== "false") {
   let schedule = process.env.ZU_LAST_SEEN_SCHEDULE || "*/5 * * * *";
-  Cron(schedule, () => {
+  Cron(schedule, { catch: (err) => console.error(err) }, async () => {
     console.debug("Running scheduled job");
-    const networks = db.get("networks").value();
-    networks.forEach(async (network) => {
+    const peers = await getPeers();
+    for (const network of db.get("networks").value()) {
       console.debug("Processing network " + network.id);
-      await pingAll(network);
-    });
+      pingAll(network, peers);
+    }
   });
 }
 
