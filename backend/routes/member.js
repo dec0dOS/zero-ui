@@ -38,21 +38,15 @@ router.get("/:mid", auth.isAuthorized, async function (req, res) {
 // update member
 router.post("/:mid", auth.isAuthorized, async function (req, res) {
   const { nwid, mid } = res.locals;
-  member.updateMemberAdditionalData(nwid, mid, req.body);
+  await member.updateMemberAdditionalData(nwid, mid, req.body);
   if (req.body.config) {
-    api
-      .post("controller/network/" + nwid + "/member/" + mid, req.body.config)
-      .then(async function () {
-        const data = await member.getMembersData(nwid, [mid]);
-        res.send(data[0]);
-      })
-      .catch(function (err) {
-        res.status(500).send({ error: err.message });
-      });
-  } else {
-    const data = await member.getMembersData(nwid, [mid]);
-    res.send(data[0]);
+    await api.post(
+      "controller/network/" + nwid + "/member/" + mid,
+      req.body.config
+    );
   }
+  const data = await member.getMembersData(nwid, [mid]);
+  res.send(data[0]);
 });
 
 // delete member

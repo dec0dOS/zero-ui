@@ -18,11 +18,9 @@ getZTAddress().then(function (address) {
 
 // get all networks
 router.get("/", auth.isAuthorized, async function (req, res) {
-  api.get("controller/network").then(async function (controllerRes) {
-    const nwids = controllerRes.data;
-    const data = await network.getNetworksData(nwids);
-    res.send(data);
-  });
+  const controllerRes = await api.get("controller/network");
+  const data = await network.getNetworksData(controllerRes.data);
+  res.send(data);
 });
 
 // get network
@@ -47,47 +45,32 @@ router.post("/", auth.isAuthorized, async function (req, res) {
   } else {
     res.status(400).send({ error: "Bad request" });
   }
-  api
-    .post("controller/network/" + ZT_ADDRESS + "______", reqData)
-    .then(async function (controllerRes) {
-      await network.createNetworkAdditionalData(controllerRes.data.id);
-      const data = await network.getNetworksData([controllerRes.data.id]);
-      res.send(data[0]);
-    });
+  const controllerRes = await api.post(
+    "controller/network/" + ZT_ADDRESS + "______",
+    reqData
+  );
+  await network.createNetworkAdditionalData(controllerRes.data.id);
+  const data = await network.getNetworksData([controllerRes.data.id]);
+  res.send(data[0]);
 });
 
 // update network
 router.post("/:nwid", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
-  network.updateNetworkAdditionalData(nwid, req.body);
+  await network.updateNetworkAdditionalData(nwid, req.body);
   if (req.body.config) {
-    api
-      .post("controller/network/" + nwid, req.body.config)
-      .then(async function () {
-        const data = await network.getNetworksData([nwid]);
-        res.send(data[0]);
-      })
-      .catch(function (err) {
-        res.status(500).send({ error: err.message });
-      });
-  } else {
-    const data = await network.getNetworksData([nwid]);
-    res.send(data[0]);
+    await api.post("controller/network/" + nwid, req.body.config);
   }
+  const data = await network.getNetworksData([nwid]);
+  res.send(data[0]);
 });
 
 // delete network
 router.delete("/:nwid", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
-  network.deleteNetworkAdditionalData(nwid);
-  api
-    .delete("controller/network/" + nwid)
-    .then(function (controllerRes) {
-      res.status(controllerRes.status).send("");
-    })
-    .catch(function (err) {
-      res.status(500).send({ error: err.message });
-    });
+  await network.deleteNetworkAdditionalData(nwid);
+  const controllerRes = await api.delete("controller/network/" + nwid);
+  res.status(controllerRes.status).send("");
 });
 
 export default router;
