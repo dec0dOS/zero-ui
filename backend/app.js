@@ -1,3 +1,4 @@
+import { STATUS_CODES } from "http";
 import path from "path";
 import * as url from "url";
 import express from "express";
@@ -105,6 +106,10 @@ app.get("/{*path}", async function (req, res) {
   res.status(404).json({ error: "404 Not found" });
 });
 app.use(function (err, req, res, next) {
+  // controller errors carry a status too, but are not the visitor's fault
+  if (err.status < 500 && !err.isAxiosError) {
+    return res.status(err.status).json({ error: STATUS_CODES[err.status] });
+  }
   console.error(err.stack);
   res.status(500).json({ error: "500 Internal server error" });
 });
