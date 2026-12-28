@@ -52,13 +52,8 @@ router.post("/:mid", auth.isAuthorized, async function (req, res) {
 // delete member
 router.delete("/:mid", auth.isAuthorized, async function (req, res) {
   const { nwid, mid } = res.locals;
-  member.deleteMemberAdditionalData(nwid, mid);
-  api
-    .delete("controller/network/" + nwid + "/member/" + mid)
-    .then(function () {})
-    .catch(function (err) {
-      res.status(500).send({ error: err.message });
-    });
+  await member.deleteMemberAdditionalData(nwid, mid);
+  await api.delete("controller/network/" + nwid + "/member/" + mid);
   // Need this to fix ZT controller bug https://github.com/zerotier/ZeroTierOne/issues/859
   const defaultConfig = {
     authorized: false,
@@ -66,14 +61,11 @@ router.delete("/:mid", auth.isAuthorized, async function (req, res) {
     capabilities: [],
     tags: [],
   };
-  api
-    .post("controller/network/" + nwid + "/member/" + mid, defaultConfig)
-    .then(function (controllerRes) {
-      res.status(controllerRes.status).send("");
-    })
-    .catch(function (err) {
-      res.status(500).send({ error: err.message });
-    });
+  const controllerRes = await api.post(
+    "controller/network/" + nwid + "/member/" + mid,
+    defaultConfig
+  );
+  res.status(controllerRes.status).send("");
 });
 
 export default router;
