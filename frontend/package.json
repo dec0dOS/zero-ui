@@ -38,7 +38,7 @@
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
-    "rimraf": "^5.0.5",
+    "rimraf": "^6.1.6",
     "source-map-explorer": "^2.5.3",
     "typescript": "^5.2.2",
     "vite": "^8.4.5"
