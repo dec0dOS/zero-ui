@@ -23,6 +23,10 @@ const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(function (req, res, next) {
+  req.body ??= {};
+  next();
+});
 if (process.env.ZU_DISABLE_AUTH !== "true") {
   app.use(
     bearerToken({
@@ -49,14 +53,14 @@ if (
 ) {
   app.use(compression());
   app.use(
-    ["/app", "/app/*"],
+    "/app",
     express.static(path.join(__dirname, "..", "frontend", "build"))
   );
   app.use(
-    ["/locales", "/locales/*"],
+    "/locales",
     express.static(path.join(__dirname, "..", "frontend", "build", "locales"))
   );
-  app.get(["/app/network/*"], function (req, res) {
+  app.get("/app/network/*path", function (req, res) {
     res.sendFile(path.join(__dirname, "..", "frontend", "build", "index.html"));
   });
   app.get("/", function (req, res) {
@@ -93,7 +97,7 @@ app.use("/api", routerAPI); // offical SaaS API compatible
 app.use("/controller", routerController); // other controller-specific routes
 
 // error handlers
-app.get("*", async function (req, res) {
+app.get("/{*path}", async function (req, res) {
   res.status(404).json({ error: "404 Not found" });
 });
 app.use(function (err, req, res, next) {
