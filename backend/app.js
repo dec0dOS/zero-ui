@@ -11,6 +11,7 @@ import { db } from "./utils/db.js";
 import { checkNetworkId } from "./utils/ids.js";
 import { initAdmin } from "./utils/init-admin.js";
 import { pingAll } from "./utils/ping.js";
+import { getZTAddress } from "./utils/zt-address.js";
 
 import authRoutes from "./routes/auth.js";
 import networkRoutes from "./routes/network.js";
@@ -67,6 +68,9 @@ if (
     res.redirect("/app");
   });
 }
+
+// logs a message if the controller can't be reached
+getZTAddress().catch(() => {});
 
 initAdmin().then(function (admin) {
   db.defaults({ users: [admin], networks: [] }).write();

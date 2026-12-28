@@ -11,11 +11,6 @@ import { getZTAddress } from "../utils/zt-address.js";
 
 router.param("nwid", checkNetworkId);
 
-let ZT_ADDRESS = null;
-getZTAddress().then(function (address) {
-  ZT_ADDRESS = address;
-});
-
 // get all networks
 router.get("/", auth.isAuthorized, async function (req, res) {
   const controllerRes = await api.get("controller/network");
@@ -46,7 +41,7 @@ router.post("/", auth.isAuthorized, async function (req, res) {
     return res.status(400).send({ error: "Bad request" });
   }
   const controllerRes = await api.post(
-    "controller/network/" + ZT_ADDRESS + "______",
+    "controller/network/" + (await getZTAddress()) + "______",
     reqData
   );
   await network.createNetworkAdditionalData(controllerRes.data.id);

@@ -5,11 +5,6 @@ import { api } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
 import { getZTAddress } from "../utils/zt-address.js";
 
-let ZT_ADDRESS = null;
-getZTAddress().then(function (address) {
-  ZT_ADDRESS = address;
-});
-
 async function getPeer(mid) {
   try {
     const peer = await api.get("peer/" + mid);
@@ -70,7 +65,7 @@ async function getMemberAdditionalData(data) {
     clock: new Date().getTime(),
     networkId: data.nwid,
     nodeId: data.id,
-    controllerId: ZT_ADDRESS,
+    controllerId: await getZTAddress(),
     // @ts-ignore
     lastOnline: lastOnline,
     ...additionalData,
