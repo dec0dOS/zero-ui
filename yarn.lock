@@ -2004,7 +2004,7 @@ __metadata:
     eslint-plugin-sonarjs: "npm:^0.21.0"
     eslint-plugin-unicorn: "npm:^48.0.1"
     express: "npm:^5.3.0"
-    express-bearer-token: "npm:^2.4.0"
+    express-bearer-token: "npm:^3.0.0"
     express-rate-limit: "npm:^7.1.1"
     helmet: "npm:^5.1.1"
     lodash: "npm:^4.17.21"
@@ -2898,10 +2898,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:^0.3.1":
-  version: 0.3.1
-  resolution: "cookie@npm:0.3.1"
-  checksum: 10c0/0d73c4d605b234c4d04de335aefa4988157f03265845f4a89ea311e3ba1ce73ab42b52d33652ed1c9671342eb77742a58f61753f3e90f31711284fb6031b2962
+"cookie@npm:^1.0.1":
+  version: 1.1.1
+  resolution: "cookie@npm:1.1.1"
+  checksum: 10c0/79c4ddc0fcad9c4f045f826f42edf54bcc921a29586a4558b0898277fa89fb47be95bc384c2253f493af7b29500c830da28341274527328f18eba9f58afa112c
   languageName: node
   linkType: hard
 
@@ -4124,13 +4124,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express-bearer-token@npm:^2.4.0":
-  version: 2.4.0
-  resolution: "express-bearer-token@npm:2.4.0"
+"express-bearer-token@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "express-bearer-token@npm:3.0.0"
   dependencies:
-    cookie: "npm:^0.3.1"
+    cookie: "npm:^1.0.1"
     cookie-parser: "npm:^1.4.4"
-  checksum: 10c0/99aefe80c2033215cbd6750860e9e22cb48657ec97bedd3562c1ab9015aa488885ff464596ee15bf0458a080c9bf49bc9a505d6fc0c0c080b056ac2ebe45af42
+  checksum: 10c0/58b3b52c7533df9a18d1a2fca63766afe65b438f7415f41de6e7cd8dfd29e2e0c8f59cb964c6a0eb8fc051e0ab5ebc22bb1b3085a464148fb9da5cdce64b0d38
   languageName: node
   linkType: hard
 
