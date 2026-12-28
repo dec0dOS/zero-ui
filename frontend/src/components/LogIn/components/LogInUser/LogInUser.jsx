@@ -19,7 +19,7 @@ function LogInUser() {
   const [open, setOpen] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
 
-  const [error, setError] = useState("");
+  const [error, setError] = useState({});
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -69,7 +69,7 @@ function LogInUser() {
       .catch(function (error) {
         setPassword("");
         setSnackbarOpen(true);
-        setError(error.response.data.error);
+        setError(error.response.data);
         // console.error(error.response.data.error);
       });
   };
@@ -121,7 +121,7 @@ function LogInUser() {
           vertical: "top",
           horizontal: "center",
         }}
-        message={t(error)}
+        message={t(error.error, error)}
       />
     </>
   );

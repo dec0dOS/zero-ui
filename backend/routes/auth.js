@@ -5,8 +5,9 @@ const router = express.Router();
 
 import * as auth from "../services/auth.js";
 
+const minutes = Number(process.env.ZU_LOGIN_LIMIT_WINDOW) || 30;
 const loginLimiter = rateLimit({
-  windowMs: (Number(process.env.ZU_LOGIN_LIMIT_WINDOW) || 30) * 60 * 1000, // 30 minutes
+  windowMs: minutes * 60 * 1000,
   max: Number(process.env.ZU_LOGIN_LIMIT_ATTEMPTS) || 50, // limit each IP to 50 requests per windowMs
   skip: () =>
     process.env.NODE_ENV !== "production" ||
@@ -14,6 +15,7 @@ const loginLimiter = rateLimit({
   message: {
     status: 429,
     error: "tooManyAttempts",
+    minutes,
   },
 });
 

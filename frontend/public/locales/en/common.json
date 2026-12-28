@@ -56,7 +56,7 @@
   "multicastLimit": "Multicast Recipient Limit",
   "enableBroadcast": "Enable Broadcast",
   "logInFailed": "Invalid username or password",
-  "tooManyAttempts": "Too many login attempts, please try again in 15 minutes.",
+  "tooManyAttempts": "Too many login attempts, please try again in {{minutes}} minutes.",
   "language": "Language",
   "notAuthorized": "You are not authorized. Please Log In.",
   "saveChanges": "Save changes",
