@@ -5,11 +5,13 @@ import * as auth from "../services/auth.js";
 import * as member from "../services/member.js";
 
 import { api } from "../utils/controller-api.js";
+import { checkMemberId } from "../utils/ids.js";
+
+router.param("mid", checkMemberId);
 
 // get all members
 router.get("/", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
+  const { nwid } = res.locals;
   api
     .get("controller/network/" + nwid + "/member")
     .then(async function (controllerRes) {
@@ -24,9 +26,7 @@ router.get("/", auth.isAuthorized, async function (req, res) {
 
 // get member
 router.get("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
+  const { nwid, mid } = res.locals;
   const data = await member.getMembersData(nwid, [mid]);
   if (data[0]) {
     res.send(data[0]);
@@ -37,9 +37,7 @@ router.get("/:mid", auth.isAuthorized, async function (req, res) {
 
 // update member
 router.post("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
+  const { nwid, mid } = res.locals;
   member.updateMemberAdditionalData(nwid, mid, req.body);
   if (req.body.config) {
     api
@@ -59,9 +57,7 @@ router.post("/:mid", auth.isAuthorized, async function (req, res) {
 
 // delete member
 router.delete("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
+  const { nwid, mid } = res.locals;
   member.deleteMemberAdditionalData(nwid, mid);
   api
     .delete("controller/network/" + nwid + "/member/" + mid)

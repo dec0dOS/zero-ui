@@ -6,7 +6,10 @@ import * as network from "../services/network.js";
 
 import { api } from "../utils/controller-api.js";
 import { defaultRules } from "../utils/constants.js";
+import { checkNetworkId } from "../utils/ids.js";
 import { getZTAddress } from "../utils/zt-address.js";
+
+router.param("nwid", checkNetworkId);
 
 let ZT_ADDRESS = null;
 getZTAddress().then(function (address) {
@@ -24,7 +27,7 @@ router.get("/", auth.isAuthorized, async function (req, res) {
 
 // get network
 router.get("/:nwid", auth.isAuthorized, async function (req, res) {
-  const nwid = req.params.nwid;
+  const { nwid } = res.locals;
   const data = await network.getNetworksData([nwid]);
   if (data[0]) {
     res.send(data[0]);
@@ -55,7 +58,7 @@ router.post("/", auth.isAuthorized, async function (req, res) {
 
 // update network
 router.post("/:nwid", auth.isAuthorized, async function (req, res) {
-  const nwid = req.params.nwid;
+  const { nwid } = res.locals;
   network.updateNetworkAdditionalData(nwid, req.body);
   if (req.body.config) {
     api
@@ -75,7 +78,7 @@ router.post("/:nwid", auth.isAuthorized, async function (req, res) {
 
 // delete network
 router.delete("/:nwid", auth.isAuthorized, async function (req, res) {
-  const nwid = req.params.nwid;
+  const { nwid } = res.locals;
   network.deleteNetworkAdditionalData(nwid);
   api
     .delete("controller/network/" + nwid)

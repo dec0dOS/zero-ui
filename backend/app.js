@@ -8,6 +8,7 @@ import helmet from "helmet";
 import { Cron } from "croner";
 
 import { db } from "./utils/db.js";
+import { checkNetworkId } from "./utils/ids.js";
 import { initAdmin } from "./utils/init-admin.js";
 import { pingAll } from "./utils/ping.js";
 
@@ -82,6 +83,7 @@ if (process.env.ZU_LAST_SEEN_FETCH !== "false") {
 const routerAPI = express.Router();
 const routerController = express.Router();
 
+routerAPI.param("nwid", checkNetworkId);
 routerAPI.use("/network", networkRoutes);
 routerAPI.use("/network/:nwid/member", memberRoutes);
 routerController.use("", controllerRoutes);
