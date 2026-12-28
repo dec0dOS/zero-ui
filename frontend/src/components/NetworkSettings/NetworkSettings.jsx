@@ -86,7 +86,7 @@ function NetworkSettings({ network, setNetwork }) {
             <Typography>{t("accessControl")}</Typography>
             <Select
               native
-              value={network["config"]["private"]}
+              value={network["config"]["private"] ? 1 : 0}
               onChange={handleChange("config", "private", "json")}
             >
               <option value={1}>{t("private")}</option>
