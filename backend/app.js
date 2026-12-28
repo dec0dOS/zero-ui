@@ -86,9 +86,8 @@ if (
 // logs a message if the controller can't be reached
 getZTAddress().catch(() => {});
 
-initAdmin().then(function (admin) {
-  db.defaults({ users: [admin], networks: [] }).write();
-});
+const admin = await initAdmin();
+db.defaults({ users: [admin], networks: [] }).write();
 
 if (process.env.ZU_LAST_SEEN_FETCH !== "false") {
   let schedule = process.env.ZU_LAST_SEEN_SCHEDULE || "*/5 * * * *";
