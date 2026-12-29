@@ -34,7 +34,7 @@ function MemberSettings({ member, network, handleChange }) {
       </IconButton>
       <Dialog open={open} onClose={handleClose}>
         <DialogTitle>
-          {t("member") + member.config.id + t("settings")}
+          {t("member", { count: 1 })} {member.config.id}: {t("settings")}
         </DialogTitle>
         <DialogContent>
           <Grid item>
