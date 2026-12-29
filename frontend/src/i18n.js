@@ -17,7 +17,6 @@ i18n
       order: ["path", "cookie", "localStorage", "htmlTag"],
       caches: ["localStorage", "cookie"],
     },
-    debug: true,
     interpolation: {
       escapeValue: true,
     },
