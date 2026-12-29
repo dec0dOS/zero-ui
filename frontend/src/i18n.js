@@ -3,7 +3,7 @@ import languageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import Backend from "i18next-http-backend";
 
-import localesList from "./utils/localesList.json";
+import localesList from "generated/localesList.json";
 const supportedLngs = localesList.map((locale) => locale.code);
 
 i18n
