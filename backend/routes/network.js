@@ -63,8 +63,8 @@ router.post("/:nwid", auth.isAuthorized, async function (req, res) {
 // delete network
 router.delete("/:nwid", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
-  await network.deleteNetworkAdditionalData(nwid);
   const controllerRes = await api.delete("controller/network/" + nwid);
+  await network.deleteNetworkAdditionalData(nwid);
   res.status(controllerRes.status).send("");
 });
 

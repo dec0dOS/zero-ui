@@ -52,7 +52,6 @@ router.post("/:mid", auth.isAuthorized, async function (req, res) {
 // delete member
 router.delete("/:mid", auth.isAuthorized, async function (req, res) {
   const { nwid, mid } = res.locals;
-  await member.deleteMemberAdditionalData(nwid, mid);
   await api.delete("controller/network/" + nwid + "/member/" + mid);
   // Need this to fix ZT controller bug https://github.com/zerotier/ZeroTierOne/issues/859
   const defaultConfig = {
@@ -65,6 +64,7 @@ router.delete("/:mid", auth.isAuthorized, async function (req, res) {
     "controller/network/" + nwid + "/member/" + mid,
     defaultConfig
   );
+  await member.deleteMemberAdditionalData(nwid, mid);
   res.status(controllerRes.status).send("");
 });
 
