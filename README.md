@@ -21,6 +21,7 @@
 <details open="open" >
 <summary>Table of Contents</summary>
 
+- [Migration to Version 2](#migration-to-version-2)
 - [About](#about)
   - [Built With](#built-with)
 - [Getting Started](#getting-started)
@@ -43,6 +44,20 @@
 
 > [!IMPORTANT]
 > This project is no longer being actively maintained due to personal commitments. However, it is stable and currently does not need much active development. If you are looking for a well-maintained alternative, I recommend [ZTNet](https://ztnet.network/)  by [@sinamics](https://github.com/sinamics).
+
+## Migration to Version 2
+
+Version 2 brings security fixes, crash fixes, faster loading with ZeroTier 1.16 and updated packages. Development continues in version 2. Version 1 gets no more updates.
+
+1. Back up the `data` and `zerotier-one` folders.
+2. In `docker-compose.yml`, change `dec0dos/zero-ui:latest` to `ghcr.io/dec0dos/zero-ui:latest`.
+3. Run `docker compose pull && docker compose up -d --no-build`.
+
+Version 2 is published on GitHub, and Docker Hub stays on version 1. The tag `latest` is always the newest version, and `2` is the newest version 2. For one exact version, use its full number, for example `ghcr.io/dec0dos/zero-ui:2.0.0`.
+
+Networks, devices, users and settings are kept. To go back, change the image to `dec0dos/zero-ui:1.5.8` and run the same command.
+
+Version 2 needs a 64-bit system (amd64 or arm64). `ZU_LOGIN_LIMIT` and `ZU_TRUST_PROXY` work only in version 2. All changes are listed in the [release notes](https://github.com/dec0dOS/zero-ui/releases/tag/v2.0.0).
 
 ## About
 
