@@ -90,15 +90,23 @@ const admin = await initAdmin();
 db.defaults({ users: [admin], networks: [] }).write();
 
 if (process.env.ZU_LAST_SEEN_FETCH !== "false") {
-  let schedule = process.env.ZU_LAST_SEEN_SCHEDULE || "*/5 * * * *";
-  Cron(schedule, { catch: (err) => console.error(err) }, async () => {
+  const updateLastSeen = async () => {
     console.debug("Running scheduled job");
     const peers = await getPeers();
     for (const network of db.get("networks").value()) {
       console.debug("Processing network " + network.id);
       pingAll(network, peers);
     }
-  });
+  };
+  const options = { legacyMode: false, catch: (err) => console.error(err) };
+  const schedule = process.env.ZU_LAST_SEEN_SCHEDULE || "*/5 * * * *";
+  try {
+    // quotes end up in the value when they are used in docker-compose.yml
+    Cron(schedule.replace(/["']/g, "").trim(), options, updateLastSeen);
+  } catch (err) {
+    console.error("ZU_LAST_SEEN_SCHEDULE is not usable: " + err.message);
+    Cron("*/5 * * * *", options, updateLastSeen);
+  }
 }
 
 const routerAPI = express.Router();
