@@ -65,10 +65,6 @@ if (
   );
   app.use(compression());
   app.use("/app", frontend);
-  app.use(
-    "/locales",
-    express.static(path.join(__dirname, "..", "frontend", "build", "locales"))
-  );
   // these pages exist only in the browser, so send the app itself
   app.get(
     ["/app/network/{*path}", "/app/settings", "/app/404"],
