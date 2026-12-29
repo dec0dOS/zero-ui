@@ -24,3 +24,15 @@ export const api = axios.create({
   httpAgent: new http.Agent({ keepAlive: false, maxSockets: 8 }),
   timeout: 30000,
 });
+
+// leaves out what the controller does not know
+export async function getAll(links) {
+  const answers = await Promise.all(
+    links.map((link) =>
+      api.get(link).catch((err) => {
+        if (err.status !== 404) throw err;
+      })
+    )
+  );
+  return answers.filter((answer) => answer);
+}

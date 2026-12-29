@@ -1,7 +1,6 @@
 import _ from "lodash";
-import axios from "axios";
 
-import { api } from "../utils/controller-api.js";
+import { getAll } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
 import { defaultRulesSource } from "../utils/constants.js";
 
@@ -33,16 +32,7 @@ export async function getNetworksData(nwids) {
   const prefix = "/controller/network/";
   const links = nwids.map((nwid) => prefix + nwid);
 
-  const multipleRes = await axios
-    .all(links.map((l) => api.get(l)))
-    .then(
-      axios.spread(function (...res) {
-        return res;
-      })
-    )
-    .catch(function () {
-      return [];
-    });
+  const multipleRes = await getAll(links);
 
   let data = Promise.all(
     multipleRes.map((el) => {

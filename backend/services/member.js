@@ -1,7 +1,6 @@
 import _ from "lodash";
-import axios from "axios";
 
-import { api } from "../utils/controller-api.js";
+import { getAll } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
 import { getPeers } from "../utils/peers.js";
 import { getZTAddress } from "../utils/zt-address.js";
@@ -84,16 +83,7 @@ export async function getMembersData(nwid, mids) {
   ).filter((item) => item !== undefined);
   const links = filtered.map((mid) => prefix + mid);
 
-  const multipleRes = await axios
-    .all(links.map((l) => api.get(l)))
-    .then(
-      axios.spread(function (...res) {
-        return res;
-      })
-    )
-    .catch(function (err) {
-      return [];
-    });
+  const multipleRes = await getAll(links);
 
   const peers = await getPeers();
   let data = Promise.all(
