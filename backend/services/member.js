@@ -8,7 +8,9 @@ import { getZTAddress } from "../utils/zt-address.js";
 async function getMemberAdditionalData(data, peer) {
   // DB BUG INITIALIZATION MIGRATION
   const network = db.get("networks").find({ id: data.nwid });
-  network.defaults({ members: [] }).get("members").write();
+  if (network.value() && !network.value().members) {
+    network.defaults({ members: [] }).write();
+  }
   // END MIGRATION SECTION
 
   const member = db
