@@ -64,26 +64,24 @@ async function getMemberAdditionalData(data, peer) {
   };
 }
 
-async function filterDeleted(nwid, mid) {
-  const member = db
+function isDeleted(nwid, mid) {
+  return db
     .get("networks")
     .find({ id: nwid })
     .get("members")
-    .find({ id: mid });
-
-  let deleted = member.get("deleted").value() || false;
-  if (!deleted) return mid;
-  else return;
+    .find({ id: mid })
+    .get("deleted")
+    .value();
 }
 
 export async function getMembersData(nwid, mids) {
   const prefix = "/controller/network/" + nwid + "/member/";
-  const filtered = (
-    await Promise.all(mids.map(async (mid) => await filterDeleted(nwid, mid)))
-  ).filter((item) => item !== undefined);
-  const links = filtered.map((mid) => prefix + mid);
+  const links = mids.map((mid) => prefix + mid);
 
-  const multipleRes = await getAll(links);
+  // a deleted device can join again, for example on a public network
+  const multipleRes = (await getAll(links)).filter(
+    ({ data }) => data.authorized || !isDeleted(nwid, data.id)
+  );
 
   const peers = await getPeers();
   let data = Promise.all(
@@ -96,7 +94,7 @@ export async function getMembersData(nwid, mids) {
 }
 
 export async function updateMemberAdditionalData(nwid, mid, data) {
-  if (data.config && data.config.authorized) {
+  if (data.config && data.config.authorized !== undefined) {
     db.get("networks")
       .filter({ id: nwid })
       .map("members")
