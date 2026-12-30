@@ -21,7 +21,7 @@ COPY ./frontend /app/frontend/
 RUN yarn build
 
 # Stage 2: Build backend
-FROM node:24-alpine AS backend-build
+FROM --platform=$BUILDPLATFORM node:24-alpine AS backend-build
 
 # Enable corepack and create necessary directories in one layer
 RUN corepack enable && mkdir -p /app/backend
