@@ -4,7 +4,8 @@
     "rootDir": ".",
     "baseUrl": ".",
     "module": "NodeNext",
-    "moduleResolution": "NodeNext"
+    "moduleResolution": "NodeNext",
+    "useUnknownInCatchVariables": false
   },
   "include": ["."]
 }
