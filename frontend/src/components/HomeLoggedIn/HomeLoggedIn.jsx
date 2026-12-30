@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 function HomeLoggedIn() {
   const [networks, setNetworks] = useState([]);
+  const [emptyText, setEmptyText] = useState("");
 
   const classes = useStyles();
   const history = useHistory();
@@ -25,9 +26,15 @@ function HomeLoggedIn() {
 
   useEffect(() => {
     async function fetchData() {
-      const networks = await API.get("network");
-      setNetworks(networks.data);
-      console.log("Networks:", networks.data);
+      try {
+        const networks = await API.get("network");
+        setNetworks(networks.data);
+        setEmptyText("createOneNetwork");
+        console.log("Networks:", networks.data);
+      } catch (err) {
+        setEmptyText("requestFailed");
+        console.error(err);
+      }
     }
     fetchData();
   }, []);
@@ -63,7 +70,7 @@ function HomeLoggedIn() {
                 </Grid>
               ))
             ) : (
-              <div>{t("createOneNetwork")}</div>
+              <div>{t(emptyText)}</div>
             )}
           </Grid>
         </Grid>

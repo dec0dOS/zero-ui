@@ -69,7 +69,8 @@ function LogInUser() {
       .catch(function (error) {
         setPassword("");
         setSnackbarOpen(true);
-        setError(error.response.data);
+        const answer = error.response?.data;
+        setError(answer?.error ? answer : { error: "requestFailed" });
         // console.error(error.response.data.error);
       });
   };

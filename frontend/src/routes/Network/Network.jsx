@@ -28,7 +28,7 @@ function Network() {
       setNetwork(network.data);
       console.log("Current network:", network.data);
     } catch (err) {
-      if (err.response.status === 404) {
+      if (err.response?.status === 404) {
         history.push("/404");
       }
       console.error(err);
@@ -52,7 +52,11 @@ function Network() {
           {network["config"] && (
             <>
               <NetworkHeader network={network} />
-              <NetworkSettings network={network} setNetwork={setNetwork} />
+              <NetworkSettings
+                network={network}
+                setNetwork={setNetwork}
+                callback={fetchData}
+              />
             </>
           )}
           <NetworkMembers network={network} />

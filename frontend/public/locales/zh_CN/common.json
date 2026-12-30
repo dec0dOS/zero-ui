@@ -57,6 +57,7 @@
   "enableBroadcast": "启用广播",
   "logInFailed": "无效的用户名或密码",
   "tooManyAttempts": "尝试登录次数过多，请{{minutes}}分钟后重试。",
+  "requestFailed": "请求未成功，请重试。",
   "language": "语言",
   "notAuthorized": "您没有权限。请登录。",
   "saveChanges": "保存更改",

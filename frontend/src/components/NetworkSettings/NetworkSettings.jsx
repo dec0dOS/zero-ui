@@ -14,25 +14,29 @@ import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import ManagedRoutes from "./components/ManagedRoutes";
 import IPv4AutoAssign from "./components/IPv4AutoAssign";
 
+import { cloneDeep } from "lodash";
 import API from "utils/API";
 import { parseValue, replaceValue, setValue } from "utils/ChangeHelper";
 
 import { useTranslation } from "react-i18next";
 
-function NetworkSettings({ network, setNetwork }) {
+function NetworkSettings({ network, setNetwork, callback }) {
   const { t, i18n } = useTranslation();
-  const sendReq = async (data) => {
+  const sendReq = async (data, before) => {
     try {
       const req = await API.post("/network/" + network["config"]["id"], data);
       console.log("Action", req);
     } catch (err) {
       console.error(err);
+      setNetwork(before);
+      callback();
     }
   };
 
   const handleChange =
     (key1, key2, mode = "text", additionalData = null) =>
     (event) => {
+      const before = cloneDeep(network);
       const value = parseValue(event, mode, additionalData);
 
       let updatedNetwork = replaceValue({ ...network }, key1, key2, value);
@@ -40,7 +44,7 @@ function NetworkSettings({ network, setNetwork }) {
 
       let data = setValue({}, key1, key2, value);
 
-      sendReq(data);
+      sendReq(data, before);
     };
 
   return (

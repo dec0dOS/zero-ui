@@ -12,7 +12,7 @@ router.param("mid", checkMemberId);
 // get all members
 router.get("/", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
-  api
+  await api
     .get("controller/network/" + nwid + "/member")
     .then(async function (controllerRes) {
       const mids = Object.keys(controllerRes.data);
@@ -20,6 +20,7 @@ router.get("/", auth.isAuthorized, async function (req, res) {
       res.send(data);
     })
     .catch(function (err) {
+      if (err.status !== 404) throw err;
       res.status(404).send({ error: `Network not found ${err}` });
     });
 });

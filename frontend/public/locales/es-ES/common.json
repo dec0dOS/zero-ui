@@ -57,6 +57,7 @@
   "enableBroadcast": "Habilitar broadcast",
   "logInFailed": "Nombre de usuario o contraseña incorrecto",
   "tooManyAttempts": "Demasiados intentos de inicio de sesión. Vuelvee a intentarlo en {{minutes}} minutos",
+  "requestFailed": "La solicitud no ha funcionado. Por favor, inténtalo de nuevo.",
   "language": "Idioma",
   "notAuthorized": "No estás autorizado. Por favor, inicia sesión.",
   "saveChanges": "Guardar cambios",
