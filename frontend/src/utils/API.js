@@ -32,4 +32,27 @@ API.interceptors.response.use(undefined, (err) => {
   return Promise.reject(err);
 });
 
+const queues = {};
+
+// Sends changes to one network or device one after another, so an older value
+// never replaces a newer one. Those that wait go out together, or fail together.
+export function sendChange(url, data) {
+  const queue = (queues[url] ??= {});
+  if (queue.waiting) {
+    const { config } = queue.waiting;
+    Object.assign(queue.waiting, data);
+    if (config) queue.waiting.config = { ...config, ...data.config };
+    return queue.last;
+  }
+  const changes = (queue.waiting = { ...data });
+  const result = Promise.resolve(queue.last)
+    .finally(() => (queue.waiting = null))
+    .then(() => API.post(url, changes));
+  const done = () => {
+    if (queue.last === result) queue.last = null;
+  };
+  result.then(done, done);
+  return (queue.last = result);
+}
+
 export default API;

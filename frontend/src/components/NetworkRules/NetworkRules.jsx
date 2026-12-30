@@ -15,7 +15,7 @@ import "codemirror/theme/3024-day.css";
 import { compile } from "external/RuleCompiler";
 import debounce from "lodash/debounce";
 import { useState } from "react";
-import API from "utils/API";
+import { sendChange } from "utils/API";
 
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +37,7 @@ function NetworkRules({ network, callback }) {
 
   const saveChanges = async () => {
     if (editor) {
-      const req = await API.post("/network/" + network["config"]["id"], {
+      const req = await sendChange("/network/" + network["config"]["id"], {
         config: { ...flowData },
         rulesSource: editor.getValue(),
         ...tagCapByNameData,

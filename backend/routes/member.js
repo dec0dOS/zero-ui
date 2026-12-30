@@ -4,7 +4,7 @@ const router = express.Router({ mergeParams: true });
 import * as auth from "../services/auth.js";
 import * as member from "../services/member.js";
 
-import { api } from "../utils/controller-api.js";
+import { api, inOrder } from "../utils/controller-api.js";
 import { checkMemberId } from "../utils/ids.js";
 
 router.param("mid", checkMemberId);
@@ -41,9 +41,8 @@ router.post("/:mid", auth.isAuthorized, async function (req, res) {
   const { nwid, mid } = res.locals;
   await member.updateMemberAdditionalData(nwid, mid, req.body);
   if (req.body.config) {
-    await api.post(
-      "controller/network/" + nwid + "/member/" + mid,
-      req.body.config
+    await inOrder(nwid, () =>
+      api.post("controller/network/" + nwid + "/member/" + mid, req.body.config)
     );
   }
   const data = await member.getMembersData(nwid, [mid]);
@@ -53,7 +52,6 @@ router.post("/:mid", auth.isAuthorized, async function (req, res) {
 // delete member
 router.delete("/:mid", auth.isAuthorized, async function (req, res) {
   const { nwid, mid } = res.locals;
-  await api.delete("controller/network/" + nwid + "/member/" + mid);
   // Need this to fix ZT controller bug https://github.com/zerotier/ZeroTierOne/issues/859
   const defaultConfig = {
     authorized: false,
@@ -61,10 +59,11 @@ router.delete("/:mid", auth.isAuthorized, async function (req, res) {
     capabilities: [],
     tags: [],
   };
-  const controllerRes = await api.post(
-    "controller/network/" + nwid + "/member/" + mid,
-    defaultConfig
-  );
+  const link = "controller/network/" + nwid + "/member/" + mid;
+  const controllerRes = await inOrder(nwid, async () => {
+    await api.delete(link);
+    return api.post(link, defaultConfig);
+  });
   await member.deleteMemberAdditionalData(nwid, mid);
   res.status(controllerRes.status).send("");
 });

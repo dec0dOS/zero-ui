@@ -15,7 +15,7 @@ import ManagedRoutes from "./components/ManagedRoutes";
 import IPv4AutoAssign from "./components/IPv4AutoAssign";
 
 import { cloneDeep } from "lodash";
-import API from "utils/API";
+import { sendChange } from "utils/API";
 import { parseValue, replaceValue, setValue } from "utils/ChangeHelper";
 
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,7 @@ function NetworkSettings({ network, setNetwork, callback }) {
   const { t, i18n } = useTranslation();
   const sendReq = async (data, before) => {
     try {
-      const req = await API.post("/network/" + network["config"]["id"], data);
+      const req = await sendChange("/network/" + network["config"]["id"], data);
       console.log("Action", req);
     } catch (err) {
       console.error(err);
@@ -46,6 +46,11 @@ function NetworkSettings({ network, setNetwork, callback }) {
 
       sendReq(data, before);
     };
+
+  const changeConfig = (changes) => {
+    setNetwork({ ...network, config: { ...network["config"], ...changes } });
+    sendReq({ config: changes }, network);
+  };
 
   return (
     <Accordion>
@@ -108,7 +113,7 @@ function NetworkSettings({ network, setNetwork, callback }) {
           <Grid item>
             <IPv4AutoAssign
               ipAssignmentPools={network["config"]["ipAssignmentPools"]}
-              handleChange={handleChange}
+              changeConfig={changeConfig}
             />
           </Grid>
           {/* TODO: */}

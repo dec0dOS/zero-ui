@@ -20,7 +20,7 @@ import { getCIDRAddress, validateIP, normilizeIP } from "utils/IP";
 
 import { useTranslation } from "react-i18next";
 
-function IPv4AutoAssign({ ipAssignmentPools, handleChange }) {
+function IPv4AutoAssign({ ipAssignmentPools, changeConfig }) {
   const { t, i18n } = useTranslation();
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -34,19 +34,18 @@ function IPv4AutoAssign({ ipAssignmentPools, handleChange }) {
   };
 
   const setDefaultPool = (index) => {
-    addPoolReq(addressPool[index]["start"], addressPool[index]["end"], true);
+    const { start, end } = addressPool[index];
 
-    handleChange("config", "routes", "custom", [
-      {
-        target: getCIDRAddress(
-          addressPool[index]["start"],
-          addressPool[index]["end"]
-        ),
-      },
-    ])(null);
+    changeConfig({
+      ipAssignmentPools: [{ ipRangeStart: start, ipRangeEnd: end }],
+      routes: [{ target: getCIDRAddress(start, end) }],
+    });
+
+    setStart("");
+    setEnd("");
   };
 
-  const addPoolReq = (localStart, localEnd, reset = false) => {
+  const addPoolReq = (localStart, localEnd) => {
     let data = {};
     console.log(localStart, localEnd);
     if (validateIP(localStart) && validateIP(localEnd)) {
@@ -57,13 +56,13 @@ function IPv4AutoAssign({ ipAssignmentPools, handleChange }) {
     }
 
     let newPool = [];
-    if (ipAssignmentPools && !reset) {
+    if (ipAssignmentPools) {
       newPool = [...ipAssignmentPools];
     }
     newPool.push(data);
     console.log(newPool);
 
-    handleChange("config", "ipAssignmentPools", "custom", newPool)(null);
+    changeConfig({ ipAssignmentPools: newPool });
 
     setStart("");
     setEnd("");
@@ -73,7 +72,7 @@ function IPv4AutoAssign({ ipAssignmentPools, handleChange }) {
     let newPool = [...ipAssignmentPools];
     newPool.splice(index, 1);
 
-    handleChange("config", "ipAssignmentPools", "custom", newPool)(null);
+    changeConfig({ ipAssignmentPools: newPool });
   };
 
   const columns = [

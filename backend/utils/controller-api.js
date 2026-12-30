@@ -36,3 +36,17 @@ export async function getAll(links) {
   );
   return answers.filter((answer) => answer);
 }
+
+const lastChange = new Map();
+
+// ZeroTier 1.16 can lose one of two changes to a network that arrive together
+export function inOrder(nwid, change) {
+  const result = Promise.resolve(lastChange.get(nwid)).then(change);
+  const done = result
+    .catch(() => {})
+    .then(() => {
+      if (lastChange.get(nwid) === done) lastChange.delete(nwid);
+    });
+  lastChange.set(nwid, done);
+  return result;
+}

@@ -4,7 +4,7 @@ const router = express.Router();
 import * as auth from "../services/auth.js";
 import * as network from "../services/network.js";
 
-import { api } from "../utils/controller-api.js";
+import { api, inOrder } from "../utils/controller-api.js";
 import { defaultRules } from "../utils/constants.js";
 import { checkNetworkId } from "../utils/ids.js";
 import { getZTAddress } from "../utils/zt-address.js";
@@ -54,7 +54,9 @@ router.post("/:nwid", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
   await network.updateNetworkAdditionalData(nwid, req.body);
   if (req.body.config) {
-    await api.post("controller/network/" + nwid, req.body.config);
+    await inOrder(nwid, () =>
+      api.post("controller/network/" + nwid, req.body.config)
+    );
   }
   const data = await network.getNetworksData([nwid]);
   res.send(data[0]);
@@ -63,7 +65,9 @@ router.post("/:nwid", auth.isAuthorized, async function (req, res) {
 // delete network
 router.delete("/:nwid", auth.isAuthorized, async function (req, res) {
   const { nwid } = res.locals;
-  const controllerRes = await api.delete("controller/network/" + nwid);
+  const controllerRes = await inOrder(nwid, () =>
+    api.delete("controller/network/" + nwid)
+  );
   await network.deleteNetworkAdditionalData(nwid);
   res.status(controllerRes.status).send("");
 });
