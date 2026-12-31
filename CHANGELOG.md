@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/dec0dOS/zero-ui/compare/v1.5.8...v2.0.0)
+
+### Breaking Changes
+
+- The image is `ghcr.io/dec0dos/zero-ui`, and Docker Hub stays on version 1
+- No images for 32-bit ARM
+- The API answers wrong requests with `400` or `404` instead of `500`
+- Without Docker, use Node.js 24
+
+### Features
+
+- Login limit with `ZU_LOGIN_LIMIT` and `ZU_TRUST_PROXY`, off by default
+
+### Bug Fixes
+
+- Crashes when ZeroTier is offline or a request is broken
+- Lost changes and lost data
+- Slow loading of networks with many devices
+- Errors shown as an empty list or as a saved change
+- Known vulnerabilities in packages
+
 ### [1.5.8](https://github.com/dec0dOS/zero-ui/compare/v1.5.7...v1.5.8) (2023-10-04)
 
 ### [1.5.7](https://github.com/dec0dOS/zero-ui/compare/v1.5.6...v1.5.7) (2023-10-04)
