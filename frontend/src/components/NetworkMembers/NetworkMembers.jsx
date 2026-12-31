@@ -9,10 +9,11 @@ import {
 } from "@material-ui/core";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import RefreshIcon from "@material-ui/icons/Refresh";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DataTable from "react-data-table-component";
+import { cloneDeep } from "lodash";
 import { useParams } from "react-router-dom";
-import API from "utils/API";
+import API, { sendChange } from "utils/API";
 import { parseValue, replaceValue, setValue } from "utils/ChangeHelper";
 import { formatDistance } from "date-fns";
 import AddMember from "./components/AddMember";
@@ -26,13 +27,23 @@ import { useTranslation } from "react-i18next";
 function NetworkMembers({ network }) {
   const { nwid } = useParams();
   const [members, setMembers] = useState([]);
+  const [failed, setFailed] = useState(false);
+  const changes = useRef(Promise.resolve());
 
   const fetchData = useCallback(async () => {
     try {
-      const members = await API.get("network/" + nwid + "/member");
+      let members, before;
+      // a list from before a change would put the old values back
+      do {
+        before = changes.current;
+        await before;
+        members = await API.get("network/" + nwid + "/member");
+      } while (before !== changes.current);
       setMembers(members.data);
+      setFailed(false);
       console.log("Members:", members.data);
     } catch (err) {
+      setFailed(true);
       console.error(err);
     }
   }, [nwid]);
@@ -43,9 +54,15 @@ function NetworkMembers({ network }) {
     return () => clearInterval(timer);
   }, [nwid, fetchData]);
 
-  const sendReq = async (mid, data) => {
-    const req = await API.post("/network/" + nwid + "/member/" + mid, data);
-    console.log("Action:", req);
+  const sendReq = async (mid, data, before) => {
+    try {
+      const req = await sendChange("/network/" + nwid + "/member/" + mid, data);
+      console.log("Action:", req);
+    } catch (err) {
+      console.error(err);
+      setMembers(before);
+      fetchData();
+    }
   };
 
   const { t, i18n } = useTranslation();
@@ -53,6 +70,7 @@ function NetworkMembers({ network }) {
   const handleChange =
     (member, key1, key2 = null, mode = "text", id = null) =>
     (event) => {
+      const before = cloneDeep(members);
       const value = parseValue(event, mode, member, key1, key2, id);
 
       const updatedMember = replaceValue({ ...member }, key1, key2, value);
@@ -65,7 +83,10 @@ function NetworkMembers({ network }) {
       setMembers(mutableMembers);
 
       const data = setValue({}, key1, key2, value);
-      sendReq(member["config"]["id"], data);
+      const earlier = changes.current;
+      changes.current = sendReq(member["config"]["id"], data, before).then(
+        () => earlier
+      );
     };
 
   const columns = [
@@ -192,7 +213,13 @@ function NetworkMembers({ network }) {
                 }}
               >
                 <Typography variant="h6" style={{ padding: "10%" }}>
-                  {t("noDevices")} <b>{nwid}</b>.
+                  {failed ? (
+                    t("requestFailed")
+                  ) : (
+                    <>
+                      {t("noDevices")} <b>{nwid}</b>.
+                    </>
+                  )}
                 </Typography>
               </Grid>
             )}

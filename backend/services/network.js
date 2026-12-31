@@ -1,7 +1,6 @@
 import _ from "lodash";
-import axios from "axios";
 
-import { api } from "../utils/controller-api.js";
+import { getAll } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
 import { defaultRulesSource } from "../utils/constants.js";
 
@@ -33,16 +32,7 @@ export async function getNetworksData(nwids) {
   const prefix = "/controller/network/";
   const links = nwids.map((nwid) => prefix + nwid);
 
-  const multipleRes = await axios
-    .all(links.map((l) => api.get(l)))
-    .then(
-      axios.spread(function (...res) {
-        return res;
-      })
-    )
-    .catch(function () {
-      return [];
-    });
+  const multipleRes = await getAll(links);
 
   let data = Promise.all(
     multipleRes.map((el) => {
@@ -71,16 +61,16 @@ export async function createNetworkAdditionalData(nwid) {
 export async function updateNetworkAdditionalData(nwid, data) {
   let additionalData = {};
 
-  if (data.hasOwnProperty("description")) {
+  if (data.description !== undefined) {
     additionalData.description = data.description;
   }
-  if (data.hasOwnProperty("rulesSource")) {
+  if (data.rulesSource !== undefined) {
     additionalData.rulesSource = data.rulesSource;
   }
-  if (data.hasOwnProperty("tagsByName")) {
+  if (data.tagsByName !== undefined) {
     additionalData.tagsByName = data.tagsByName;
   }
-  if (data.hasOwnProperty("capabilitiesByName")) {
+  if (data.capabilitiesByName !== undefined) {
     additionalData.capabilitiesByName = data.capabilitiesByName;
   }
 

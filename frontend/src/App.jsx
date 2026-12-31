@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Redirect, Switch } from "react-router-dom";
 
 import Theme from "./components/Theme";
 import Bar from "./components/Bar";
+import ErrorMessage from "./components/ErrorMessage";
 
 import Home from "./routes/Home";
 import NotFound from "./routes/NotFound";
@@ -21,6 +22,7 @@ function App() {
       <Suspense fallback={<Loading />}>
         <BrowserRouter basename="/app">
           <Bar />
+          <ErrorMessage />
           <Switch>
             <Route exact path="/" component={Home} />
             <Route path="/network/:nwid" component={Network} />

@@ -3,7 +3,7 @@ import languageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import Backend from "i18next-http-backend";
 
-import localesList from "./utils/localesList.json";
+import localesList from "generated/localesList.json";
 const supportedLngs = localesList.map((locale) => locale.code);
 
 i18n
@@ -17,7 +17,6 @@ i18n
       order: ["path", "cookie", "localStorage", "htmlTag"],
       caches: ["localStorage", "cookie"],
     },
-    debug: true,
     interpolation: {
       escapeValue: true,
     },
@@ -26,7 +25,7 @@ i18n
     },
     supportedLngs,
     backend: {
-      loadPath: "/locales/{{lng}}/{{ns}}.json",
+      loadPath: "/app/locales/{{lng}}/{{ns}}.json",
     },
     ns: ["common"],
     defaultNS: "common",

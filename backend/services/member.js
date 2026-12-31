@@ -1,28 +1,16 @@
 import _ from "lodash";
-import axios from "axios";
 
-import { api } from "../utils/controller-api.js";
+import { getAll } from "../utils/controller-api.js";
 import { db } from "../utils/db.js";
+import { getPeers } from "../utils/peers.js";
 import { getZTAddress } from "../utils/zt-address.js";
 
-let ZT_ADDRESS = null;
-getZTAddress().then(function (address) {
-  ZT_ADDRESS = address;
-});
-
-async function getPeer(mid) {
-  try {
-    const peer = await api.get("peer/" + mid);
-    return peer.data;
-  } catch (err) {
-    return;
-  }
-}
-
-async function getMemberAdditionalData(data) {
+async function getMemberAdditionalData(data, peer) {
   // DB BUG INITIALIZATION MIGRATION
   const network = db.get("networks").find({ id: data.nwid });
-  network.defaults({ members: [] }).get("members").write();
+  if (network.value() && !network.value().members) {
+    network.defaults({ members: [] }).write();
+  }
   // END MIGRATION SECTION
 
   const member = db
@@ -34,9 +22,8 @@ async function getMemberAdditionalData(data) {
   const additionalData = member.get("additionalConfig").value() || {};
   const lastOnline = member.get("lastOnline").value() || 0;
 
-  const peer = await getPeer(data.id);
   let peerData = {};
-  if (peer && !_.isEmpty(peer)) {
+  if (peer) {
     peerData.latency = peer.latency;
     if (peer.latency !== -1) peerData.online = 1;
     if (peer.latency == -1) peerData.online = 2;
@@ -70,7 +57,7 @@ async function getMemberAdditionalData(data) {
     clock: new Date().getTime(),
     networkId: data.nwid,
     nodeId: data.id,
-    controllerId: ZT_ADDRESS,
+    controllerId: await getZTAddress(),
     // @ts-ignore
     lastOnline: lastOnline,
     ...additionalData,
@@ -79,39 +66,29 @@ async function getMemberAdditionalData(data) {
   };
 }
 
-async function filterDeleted(nwid, mid) {
-  const member = db
+function isDeleted(nwid, mid) {
+  return db
     .get("networks")
     .find({ id: nwid })
     .get("members")
-    .find({ id: mid });
-
-  let deleted = member.get("deleted").value() || false;
-  if (!deleted) return mid;
-  else return;
+    .find({ id: mid })
+    .get("deleted")
+    .value();
 }
 
 export async function getMembersData(nwid, mids) {
   const prefix = "/controller/network/" + nwid + "/member/";
-  const filtered = (
-    await Promise.all(mids.map(async (mid) => await filterDeleted(nwid, mid)))
-  ).filter((item) => item !== undefined);
-  const links = filtered.map((mid) => prefix + mid);
+  const links = mids.map((mid) => prefix + mid);
 
-  const multipleRes = await axios
-    .all(links.map((l) => api.get(l)))
-    .then(
-      axios.spread(function (...res) {
-        return res;
-      })
-    )
-    .catch(function (err) {
-      return [];
-    });
+  // a deleted device can join again, for example on a public network
+  const multipleRes = (await getAll(links)).filter(
+    ({ data }) => data.authorized || !isDeleted(nwid, data.id)
+  );
 
+  const peers = await getPeers();
   let data = Promise.all(
     multipleRes.map((el) => {
-      return getMemberAdditionalData(el.data);
+      return getMemberAdditionalData(el.data, peers[el.data.id]);
     })
   );
 
@@ -119,7 +96,7 @@ export async function getMembersData(nwid, mids) {
 }
 
 export async function updateMemberAdditionalData(nwid, mid, data) {
-  if (data.config && data.config.authorized) {
+  if (data.config && data.config.authorized !== undefined) {
     db.get("networks")
       .filter({ id: nwid })
       .map("members")
@@ -132,10 +109,10 @@ export async function updateMemberAdditionalData(nwid, mid, data) {
 
   let additionalData = {};
 
-  if (data.hasOwnProperty("name")) {
+  if (data.name !== undefined) {
     additionalData.name = data.name;
   }
-  if (data.hasOwnProperty("description")) {
+  if (data.description !== undefined) {
     additionalData.description = data.description;
   }
 
@@ -154,10 +131,10 @@ export async function updateMemberAdditionalData(nwid, mid, data) {
     } else {
       additionalData = { name: "", description: "" };
 
-      if (data.hasOwnProperty("name")) {
+      if (data.name !== undefined) {
         additionalData.name = data.name;
       }
-      if (data.hasOwnProperty("description")) {
+      if (data.description !== undefined) {
         additionalData.description = data.description;
       }
       db.get("networks")

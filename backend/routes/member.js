@@ -4,13 +4,15 @@ const router = express.Router({ mergeParams: true });
 import * as auth from "../services/auth.js";
 import * as member from "../services/member.js";
 
-import { api } from "../utils/controller-api.js";
+import { api, inOrder } from "../utils/controller-api.js";
+import { checkMemberId } from "../utils/ids.js";
+
+router.param("mid", checkMemberId);
 
 // get all members
 router.get("/", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  api
+  const { nwid } = res.locals;
+  await api
     .get("controller/network/" + nwid + "/member")
     .then(async function (controllerRes) {
       const mids = Object.keys(controllerRes.data);
@@ -18,15 +20,14 @@ router.get("/", auth.isAuthorized, async function (req, res) {
       res.send(data);
     })
     .catch(function (err) {
+      if (err.status !== 404) throw err;
       res.status(404).send({ error: `Network not found ${err}` });
     });
 });
 
 // get member
 router.get("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
+  const { nwid, mid } = res.locals;
   const data = await member.getMembersData(nwid, [mid]);
   if (data[0]) {
     res.send(data[0]);
@@ -37,38 +38,20 @@ router.get("/:mid", auth.isAuthorized, async function (req, res) {
 
 // update member
 router.post("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
-  member.updateMemberAdditionalData(nwid, mid, req.body);
+  const { nwid, mid } = res.locals;
+  await member.updateMemberAdditionalData(nwid, mid, req.body);
   if (req.body.config) {
-    api
-      .post("controller/network/" + nwid + "/member/" + mid, req.body.config)
-      .then(async function () {
-        const data = await member.getMembersData(nwid, [mid]);
-        res.send(data[0]);
-      })
-      .catch(function (err) {
-        res.status(500).send({ error: err.message });
-      });
-  } else {
-    const data = await member.getMembersData(nwid, [mid]);
-    res.send(data[0]);
+    await inOrder(nwid, () =>
+      api.post("controller/network/" + nwid + "/member/" + mid, req.body.config)
+    );
   }
+  const data = await member.getMembersData(nwid, [mid]);
+  res.send(data[0]);
 });
 
 // delete member
 router.delete("/:mid", auth.isAuthorized, async function (req, res) {
-  // @ts-ignore
-  const nwid = req.params.nwid;
-  const mid = req.params.mid;
-  member.deleteMemberAdditionalData(nwid, mid);
-  api
-    .delete("controller/network/" + nwid + "/member/" + mid)
-    .then(function () {})
-    .catch(function (err) {
-      res.status(500).send({ error: err.message });
-    });
+  const { nwid, mid } = res.locals;
   // Need this to fix ZT controller bug https://github.com/zerotier/ZeroTierOne/issues/859
   const defaultConfig = {
     authorized: false,
@@ -76,14 +59,13 @@ router.delete("/:mid", auth.isAuthorized, async function (req, res) {
     capabilities: [],
     tags: [],
   };
-  api
-    .post("controller/network/" + nwid + "/member/" + mid, defaultConfig)
-    .then(function (controllerRes) {
-      res.status(controllerRes.status).send("");
-    })
-    .catch(function (err) {
-      res.status(500).send({ error: err.message });
-    });
+  const link = "controller/network/" + nwid + "/member/" + mid;
+  const controllerRes = await inOrder(nwid, async () => {
+    await api.delete(link);
+    return api.post(link, defaultConfig);
+  });
+  await member.deleteMemberAdditionalData(nwid, mid);
+  res.status(controllerRes.status).send("");
 });
 
 export default router;

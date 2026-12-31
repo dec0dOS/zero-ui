@@ -1,6 +1,6 @@
 {
   "name": "zero-ui",
-  "version": "1.5.8",
+  "version": "2.0.0",
   "workspaces": [
     "backend",
     "frontend"
@@ -22,17 +22,17 @@
     "commit": "yarn git-cz"
   },
   "devDependencies": {
-    "@commitlint/cli": "^17.7.2",
-    "@commitlint/config-conventional": "^17.7.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "commitizen": "^4.3.0",
     "concurrently": "^8.2.1",
     "cross-env": "^7.0.3",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^8.0.3",
-    "lint-staged": "^14.0.1",
+    "lint-staged": "^17.7.1",
     "nodemon": "^3.0.1",
     "prettier": "^3.0.3",
-    "rimraf": "^5.0.5",
+    "rimraf": "^6.1.6",
     "standard-version": "^9.5.0"
   },
   "prettier": {
@@ -56,5 +56,5 @@
       "yarn prettier --write"
     ]
   },
-  "packageManager": "yarn@4.3.1"
+  "packageManager": "yarn@4.19.0"
 }

@@ -21,6 +21,7 @@
 <details open="open" >
 <summary>Table of Contents</summary>
 
+- [Migration to Version 2](#migration-to-version-2)
 - [About](#about)
   - [Built With](#built-with)
 - [Getting Started](#getting-started)
@@ -43,6 +44,20 @@
 
 > [!IMPORTANT]
 > This project is no longer being actively maintained due to personal commitments. However, it is stable and currently does not need much active development. If you are looking for a well-maintained alternative, I recommend [ZTNet](https://ztnet.network/)  by [@sinamics](https://github.com/sinamics).
+
+## Migration to Version 2
+
+Version 2 brings security fixes, crash fixes, faster loading with ZeroTier 1.16 and updated packages. Development continues in version 2. Version 1 gets no more updates.
+
+1. Back up the `data` and `zerotier-one` folders.
+2. In `docker-compose.yml`, change `dec0dos/zero-ui:latest` to `ghcr.io/dec0dos/zero-ui:latest`.
+3. Run `docker compose pull && docker compose up -d --no-build`.
+
+Version 2 is published on GitHub, and Docker Hub stays on version 1. The tag `latest` is always the newest version, and `2` is the newest version 2. For one exact version, use its full number, for example `ghcr.io/dec0dos/zero-ui:2.0.0`.
+
+Networks, devices, users and settings are kept. To go back, change the image to `dec0dos/zero-ui:1.5.8` and run the same command.
+
+Version 2 needs a 64-bit system (amd64 or arm64). `ZU_LOGIN_LIMIT` and `ZU_TRUST_PROXY` work only in version 2. All changes are listed in the [release notes](https://github.com/dec0dOS/zero-ui/releases/tag/v2.0.0).
 
 ## About
 
@@ -118,7 +133,7 @@ curl -L -O https://raw.githubusercontent.com/dec0dOS/zero-ui/main/docker-compose
 4. Pull the image
 
 ```sh
-docker pull dec0dos/zero-ui
+docker pull ghcr.io/dec0dos/zero-ui
 ```
 
 5. Run the containers
@@ -161,6 +176,7 @@ Advanced manual setups are also supported. Check the following environment varia
 | ---------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | NODE_ENV | unset | You could learn more [here](https://nodejs.dev/learn/nodejs-the-difference-between-development-and-production) |
 | LISTEN_ADDRESS | `0.0.0.0` | Express server listen address |
+| PORT | `4000` | Express server listen port |
 | ZU_SERVE_FRONTEND | `true` | You could disable frontend serving and use ZeroUI instance as REST API for your ZeroTier controller |
 | ZU_SECURE_HEADERS | `true` | Enables [helmet](https://helmetjs.github.io) |
 | ZU_CONTROLLER_ENDPOINT | `http://localhost:9993/` | ZeroTier controller API endpoint |
@@ -171,6 +187,7 @@ Advanced manual setups are also supported. Check the following environment varia
 | ZU_DISABLE_AUTH | `false` | If set to true, automatically log in all users. This is useful if ZeroUI is protected by an authentication proxy. Note that when this value is changed, the localStorage of instances of logged-in panels should be cleared |
 | ZU_LAST_SEEN_FETCH | `true`| Enables [Last Seen feature](https://github.com/dec0dOS/zero-ui/issues/40) |
 | ZU_LAST_SEEN_SCHEDULE | `*/5 * * * *` | Last Seen cron-like schedule |
+| ZU_TRUST_PROXY | `true` | The proxy in front of ZeroUI, so the login limit blocks only the attacker. `true` for Caddy on the same server, `false` for no proxy, or the IP of a proxy on another server, for example `203.0.113.5` |
 | ZU_LOGIN_LIMIT | `false` | Enable rate limiter for /login endpoint |
 | ZU_LOGIN_LIMIT_WINDOW | 30 | The duration of the IP ban in minutes |
 | ZU_LOGIN_LIMIT_ATTEMPTS | 50 | Login attemps before ban |
@@ -303,6 +320,9 @@ If you need assistance or have questions, reach out through [GitHub Discussions]
 ## Security
 
 ZeroUI follows best practices for security, but complete security cannot be guaranteed. ZeroUI is provided "as is" without any warranty. Use at your own risk.
+
+- Set your own `ZU_DEFAULT_PASSWORD` before the first start.
+- Keep HTTPS on, and never open ports `4000/tcp` and `9993/tcp` to the internet.
 
 For enterprise support and a more reliable and scalable solution, please consider using ZeroTier Central.
 
