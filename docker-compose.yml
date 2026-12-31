@@ -15,7 +15,7 @@ services:
     ports:
       - "9993:9993/udp"
   zero-ui:
-    image: dec0dos/zero-ui:latest
+    image: ghcr.io/dec0dos/zero-ui:latest
     container_name: zu-main
     build:
       context: .

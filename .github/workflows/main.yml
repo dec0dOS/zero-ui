@@ -1,10 +1,14 @@
-name: CI to Docker Hub
+name: Publish image
 
 on:
   push:
     tags:
       - "v*.*.*"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build:
@@ -23,7 +27,7 @@ jobs:
       - name: Prepare zero-ui
         id: prep_zero-ui
         run: |
-          DOCKER_IMAGE=${{ secrets.DOCKER_HUB_USERNAME }}/zero-ui
+          DOCKER_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
           VERSION=edge
           if [[ $GITHUB_REF == refs/tags/* ]]; then
             VERSION=${GITHUB_REF#refs/tags/v}
@@ -34,11 +38,12 @@ jobs:
           fi
           echo ::set-output name=tags::${TAGS}
 
-      - name: Login to Docker Hub
+      - name: Login to GitHub
         uses: docker/login-action@v2
         with:
-          username: ${{ secrets.DOCKER_HUB_USERNAME }}
-          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push zero-ui
         id: docker_build_zero-ui

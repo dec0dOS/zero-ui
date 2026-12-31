@@ -118,7 +118,7 @@ curl -L -O https://raw.githubusercontent.com/dec0dOS/zero-ui/main/docker-compose
 4. Pull the image
 
 ```sh
-docker pull dec0dos/zero-ui
+docker pull ghcr.io/dec0dos/zero-ui
 ```
 
 5. Run the containers
